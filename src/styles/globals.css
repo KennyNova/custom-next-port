@@ -874,3 +874,21 @@ html {
     animation: none;
   }
 }
+
+/* Photo modal: scan line over the low-res mosaic while the full photo loads */
+@keyframes photo-scan {
+  from { top: -33%; }
+  to { top: 100%; }
+}
+
+.photo-scanline {
+  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.12) 85%, rgb(255 255 255 / 0.35) 98%, transparent);
+  animation: photo-scan 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-scanline {
+    animation: none;
+    display: none;
+  }
+}

@@ -2,11 +2,12 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, ChevronLeft, ChevronRight, Camera, MapPin, Calendar, Aperture, Clock, Settings, Focus } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, Camera, MapPin, Calendar } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { CameraReadout } from '@/components/ui/camera-readout'
+import { ProgressivePhoto } from '@/components/ui/progressive-photo'
 import type { Photo } from '@/types'
-import Image from 'next/image'
 
 interface PhotoModalProps {
   photos: Photo[]
@@ -17,7 +18,6 @@ interface PhotoModalProps {
 
 export function PhotoModal({ photos, initialIndex, isOpen, onClose }: PhotoModalProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex)
-  const [imageLoaded, setImageLoaded] = useState(false)
 
   const currentPhoto = photos[currentIndex]
 
@@ -25,11 +25,6 @@ export function PhotoModal({ photos, initialIndex, isOpen, onClose }: PhotoModal
   useEffect(() => {
     setCurrentIndex(initialIndex)
   }, [initialIndex])
-
-  // Reset image loaded state when photo changes
-  useEffect(() => {
-    setImageLoaded(false)
-  }, [currentIndex])
 
   // Handle keyboard navigation
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
@@ -148,27 +143,14 @@ export function PhotoModal({ photos, initialIndex, isOpen, onClose }: PhotoModal
           >
             {/* Image */}
             <div className="flex-1 relative flex items-center justify-center">
-              <div className="relative max-w-full max-h-[80vh] w-auto h-auto">
-                {!imageLoaded && (
-                  <div className="absolute inset-0 bg-gray-800 animate-pulse rounded" 
-                       style={{ 
-                         width: Math.min(800, currentPhoto.metadata.width),
-                         height: Math.min(600, currentPhoto.metadata.height) 
-                       }} 
-                  />
-                )}
-                <Image
-                  src={currentPhoto.blobUrl}
-                  alt={currentPhoto.alt}
-                  width={currentPhoto.metadata.width}
-                  height={currentPhoto.metadata.height}
-                  className={`max-w-full max-h-[80vh] w-auto h-auto object-contain rounded transition-opacity duration-300 ${
-                    imageLoaded ? 'opacity-100' : 'opacity-0'
-                  }`}
-                  onLoad={() => setImageLoaded(true)}
-                  priority
-                />
-              </div>
+              <ProgressivePhoto
+                key={currentPhoto._id.toString()}
+                src={currentPhoto.blobUrl}
+                placeholderSrc={currentPhoto.thumbnailUrl}
+                alt={currentPhoto.alt}
+                width={currentPhoto.metadata.width}
+                height={currentPhoto.metadata.height}
+              />
             </div>
 
             {/* Metadata sidebar */}
@@ -184,56 +166,14 @@ export function PhotoModal({ photos, initialIndex, isOpen, onClose }: PhotoModal
                   )}
                 </div>
 
-                {/* Camera equipment */}
-                {(currentPhoto.metadata.camera || currentPhoto.metadata.lens) && (
+                {/* Camera and exposure */}
+                {(currentPhoto.metadata.camera || currentPhoto.metadata.lens || currentPhoto.metadata.settings) && (
                   <div className="space-y-2">
                     <h3 className="text-sm font-medium flex items-center gap-2">
                       <Camera className="h-4 w-4" />
-                      Equipment
+                      Shot on
                     </h3>
-                    {currentPhoto.metadata.camera && (
-                      <p className="text-sm text-muted-foreground pl-6">
-                        {currentPhoto.metadata.camera}
-                      </p>
-                    )}
-                    {currentPhoto.metadata.lens && (
-                      <p className="text-sm text-muted-foreground pl-6">
-                        {currentPhoto.metadata.lens}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Camera settings */}
-                {currentPhoto.metadata.settings && (
-                  <div className="space-y-2">
-                    <h3 className="text-sm font-medium">Settings</h3>
-                    <div className="grid grid-cols-2 gap-2 text-sm">
-                      {currentPhoto.metadata.settings.aperture && (
-                        <div className="flex items-center gap-2">
-                          <Aperture className="h-3 w-3 text-muted-foreground" />
-                          <span>{currentPhoto.metadata.settings.aperture}</span>
-                        </div>
-                      )}
-                      {currentPhoto.metadata.settings.shutterSpeed && (
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-3 w-3 text-muted-foreground" />
-                          <span>{currentPhoto.metadata.settings.shutterSpeed}</span>
-                        </div>
-                      )}
-                      {currentPhoto.metadata.settings.iso && (
-                        <div className="flex items-center gap-2">
-                          <Settings className="h-3 w-3 text-muted-foreground" />
-                          <span>ISO {currentPhoto.metadata.settings.iso}</span>
-                        </div>
-                      )}
-                      {currentPhoto.metadata.settings.focalLength && (
-                        <div className="flex items-center gap-2">
-                          <Focus className="h-3 w-3 text-muted-foreground" />
-                          <span>{currentPhoto.metadata.settings.focalLength}</span>
-                        </div>
-                      )}
-                    </div>
+                    <CameraReadout metadata={currentPhoto.metadata} photoKey={currentPhoto._id.toString()} />
                   </div>
                 )}
 
