@@ -199,15 +199,29 @@ function PreviewCard({
           const shown = pick?.current ?? entry.preview
           // Keyed by src, so the preloaded next image keeps its element when it becomes current.
           const sources = pick && pick.next !== shown ? [shown, pick.next] : [shown]
+          const visible = (src: string) => (i === index && src === shown ? 'opacity-100' : 'opacity-0')
+          // Screenshots crop well from the top, but gallery photos can be portrait, so they're shown whole
+          // over a blurred copy of themselves (same URL, so no second download).
+          if (!entry.previewPool) {
+            return sources.map((src) => (
+              <Image
+                key={`${entry.id}-${src}`}
+                src={src}
+                alt=""
+                fill
+                sizes={`${PREVIEW_WIDTH}px`}
+                className={`object-cover object-top transition-opacity duration-300 ${visible(src)}`}
+              />
+            ))
+          }
           return sources.map((src) => (
-            <Image
+            <div
               key={`${entry.id}-${src}`}
-              src={src}
-              alt=""
-              fill
-              sizes={`${PREVIEW_WIDTH}px`}
-              className={`object-cover object-top transition-opacity duration-300 ${i === index && src === shown ? 'opacity-100' : 'opacity-0'}`}
-            />
+              className={`absolute inset-0 overflow-hidden transition-opacity duration-300 ${visible(src)}`}
+            >
+              <Image src={src} alt="" fill sizes={`${PREVIEW_WIDTH}px`} className="scale-110 object-cover blur-xl" />
+              <Image src={src} alt="" fill sizes={`${PREVIEW_WIDTH}px`} className="object-contain" />
+            </div>
           ))
         })}
       </div>
