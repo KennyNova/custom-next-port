@@ -9,8 +9,6 @@ import { PreloadLink } from '@/components/ui/preload-link'
 import { useTheme } from '@/components/providers/theme-provider'
 import Link from 'next/link'
 import WhispyBackground from '@/components/layout/whispy-background'
-import { ShowHubSection } from '@/components/showhub/showhub-section'
-import { featuredShowHubBlocks } from '@/config/showhub'
 import { ArrowRight, Code2, PenTool, Puzzle, Rocket, Sparkles, Workflow } from 'lucide-react'
 import { debugLog } from '@/lib/debug'
 import { useCtaCopy } from '@/lib/hooks/use-cta-copy'
@@ -245,7 +243,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <ShowHubSection blocks={featuredShowHubBlocks} showMoreLink />
       </div>
     </div>
   )

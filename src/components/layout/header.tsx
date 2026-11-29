@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { BrandLogo } from '@/components/ui/brand-logo'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { PreloadLink } from '@/components/ui/preload-link'
-import { Menu, X, Home, FolderOpen, BookOpen, PenTool, Workflow, PlayCircle } from 'lucide-react'
+import { Menu, X, Home, FolderOpen, BookOpen, PenTool, Workflow } from 'lucide-react'
 import { useState, type ComponentType } from 'react'
 
 type NavigationItem = {
@@ -21,7 +21,6 @@ const navigation: NavigationItem[] = [
   { name: 'Home', href: '/', icon: Home },
   { name: 'Projects', href: '/projects', icon: FolderOpen },
   { name: 'Blog', href: '/blog', icon: BookOpen },
-  { name: 'Media', href: '/media', icon: PlayCircle },
   { name: 'Signatures', href: '/signatures', icon: PenTool },
   { name: 'Templates', href: '/templates', key: 'templates', icon: Workflow },
 ]
