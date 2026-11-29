@@ -172,7 +172,7 @@ export function N8nTemplateModal({ template, isOpen, onClose }: N8nTemplateModal
                           {template.edgeCount} traced links
                         </Badge>
                       </div>
-                      <div className="h-[380px] w-full rounded-xl border border-border/70 bg-gradient-to-br from-background via-muted/20 to-primary/10 p-2 sm:h-[520px]">
+                      <div className="h-[380px] w-full overflow-hidden rounded-xl border border-border/70 bg-gradient-to-br from-background via-muted/20 to-primary/10 sm:h-[520px]">
                         <N8nNodeGraph
                           mode="full"
                           nodes={template.nodes}
@@ -181,7 +181,7 @@ export function N8nTemplateModal({ template, isOpen, onClose }: N8nTemplateModal
                         />
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        Labels use Service: Action so you can quickly identify major nodes. Flow zips animate through visible paths.
+                        Laid out like the n8n canvas. Circles are AI sub-nodes (models, memory, tools) and plug in along the dashed links.
                       </p>
                     </CardContent>
                   </Card>

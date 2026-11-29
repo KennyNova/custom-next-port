@@ -259,8 +259,8 @@ export default function TemplatesPage() {
               onClick={() => openTemplate(template)}
             >
               <CardContent className="flex h-full flex-col gap-5 p-5">
-                <div className="relative overflow-hidden rounded-xl border border-border/70 bg-gradient-to-br from-background via-muted/20 to-primary/10 p-3">
-                  <div className="aspect-square w-full">
+                <div className="relative overflow-hidden rounded-xl border border-border/70 bg-gradient-to-br from-background via-muted/20 to-primary/10 px-3 pb-3 pt-10">
+                  <div className="aspect-[2/1] w-full">
                     <N8nNodeGraph
                       mode="thumbnail"
                       nodes={template.nodes}
