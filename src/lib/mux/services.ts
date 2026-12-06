@@ -1,5 +1,6 @@
 import { mux } from './client';
 import type { MuxAsset } from '@/types';
+import { formatDuration } from './format';
 
 export class MuxService {
   // Get all assets from Mux
@@ -83,11 +84,6 @@ export class MuxService {
 
   // Format duration for display
   static formatDuration(seconds?: number): string {
-    if (!seconds) return '0:00';
-    
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = Math.floor(seconds % 60);
-    
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+    return formatDuration(seconds);
   }
 }

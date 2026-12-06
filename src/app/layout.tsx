@@ -1,9 +1,7 @@
 import type { Metadata } from 'next'
 import '@/styles/globals.css'
 import { satoshi } from '@/lib/fonts'
-import { ClerkProvider } from '@clerk/nextjs'
-import { isClerkConfigured } from '@/lib/clerk-config'
-import { ThemeProvider } from '@/components/providers/theme-provider'
+import { ThemeProvider, ThemeScript } from '@/components/providers/theme-provider'
 import { PerfProvider } from '@/components/providers/perf-provider'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -35,10 +33,11 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const clerkEnabled = isClerkConfigured()
-
-  const app = (
+  return (
     <html lang="en" className={satoshi.variable} suppressHydrationWarning>
+      <head>
+        <ThemeScript defaultTheme="system" />
+      </head>
       <body className={`${satoshi.className} font-sans antialiased`}>
         <ThemeProvider
           attribute="class"
@@ -59,10 +58,4 @@ export default function RootLayout({
       </body>
     </html>
   )
-
-  if (!clerkEnabled) {
-    return app
-  }
-
-  return <ClerkProvider>{app}</ClerkProvider>
 }

@@ -30,10 +30,16 @@ import {
 import Link from 'next/link'
 import Image from 'next/image'
 import { ProjectDetailSkeleton } from '@/components/ui/project-detail-skeleton'
-import { MuxVideoPlayer } from '@/components/ui/mux-video-player'
-import { MuxService } from '@/lib/mux/services'
+import dynamic from 'next/dynamic'
+import { formatDuration } from '@/lib/mux/format'
 import type { Project } from '@/types'
 import { MarkdownContent } from '@/components/ui/markdown-content'
+
+// The Mux player is large and only some projects have videos, so it loads on demand.
+const MuxVideoPlayer = dynamic(() => import('@/components/ui/mux-video-player').then((m) => m.MuxVideoPlayer), {
+  ssr: false,
+  loading: () => <div className="aspect-video w-full animate-pulse rounded-lg bg-muted" />,
+})
 
 export default function ProjectPage() {
   const params = useParams()
@@ -410,7 +416,7 @@ export default function ProjectPage() {
                           {video.duration && (
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                               <Calendar className="h-4 w-4" />
-                              Duration: {MuxService.formatDuration(video.duration)}
+                              Duration: {formatDuration(video.duration)}
                             </div>
                           )}
                           {video.aspectRatio && (

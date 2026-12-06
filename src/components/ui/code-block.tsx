@@ -5,11 +5,63 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Copy, Check, Download, Maximize2 } from 'lucide-react'
 import { Button } from './button'
 import { cn } from '@/lib/utils'
-// @ts-ignore
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
-// @ts-ignore
+// PrismLight ships no grammars; registering the ones posts use keeps every other Prism language out of the bundle.
+import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism'
+import bash from 'react-syntax-highlighter/dist/esm/languages/prism/bash'
+import c from 'react-syntax-highlighter/dist/esm/languages/prism/c'
+import cpp from 'react-syntax-highlighter/dist/esm/languages/prism/cpp'
+import css from 'react-syntax-highlighter/dist/esm/languages/prism/css'
+import diff from 'react-syntax-highlighter/dist/esm/languages/prism/diff'
+import docker from 'react-syntax-highlighter/dist/esm/languages/prism/docker'
+import go from 'react-syntax-highlighter/dist/esm/languages/prism/go'
+import ini from 'react-syntax-highlighter/dist/esm/languages/prism/ini'
+import java from 'react-syntax-highlighter/dist/esm/languages/prism/java'
+import javascript from 'react-syntax-highlighter/dist/esm/languages/prism/javascript'
+import json from 'react-syntax-highlighter/dist/esm/languages/prism/json'
+import jsx from 'react-syntax-highlighter/dist/esm/languages/prism/jsx'
+import markdown from 'react-syntax-highlighter/dist/esm/languages/prism/markdown'
+import markup from 'react-syntax-highlighter/dist/esm/languages/prism/markup'
+import nginx from 'react-syntax-highlighter/dist/esm/languages/prism/nginx'
+import php from 'react-syntax-highlighter/dist/esm/languages/prism/php'
+import powershell from 'react-syntax-highlighter/dist/esm/languages/prism/powershell'
+import python from 'react-syntax-highlighter/dist/esm/languages/prism/python'
+import ruby from 'react-syntax-highlighter/dist/esm/languages/prism/ruby'
+import rust from 'react-syntax-highlighter/dist/esm/languages/prism/rust'
+import scss from 'react-syntax-highlighter/dist/esm/languages/prism/scss'
+import sql from 'react-syntax-highlighter/dist/esm/languages/prism/sql'
+import toml from 'react-syntax-highlighter/dist/esm/languages/prism/toml'
+import tsx from 'react-syntax-highlighter/dist/esm/languages/prism/tsx'
+import typescript from 'react-syntax-highlighter/dist/esm/languages/prism/typescript'
+import yaml from 'react-syntax-highlighter/dist/esm/languages/prism/yaml'
 import { useTheme } from '../providers/theme-provider'
+
+const LANGUAGES: Record<string, unknown> = {
+  bash, sh: bash, shell: bash, zsh: bash,
+  c, cpp,
+  css, scss,
+  diff,
+  docker, dockerfile: docker,
+  go,
+  ini, env: ini,
+  java,
+  javascript, js: javascript, jsx,
+  json,
+  markdown, md: markdown,
+  markup, html: markup, xml: markup, svg: markup,
+  nginx,
+  php,
+  powershell, ps1: powershell,
+  python, py: python,
+  ruby, rb: ruby,
+  rust, rs: rust,
+  sql,
+  toml,
+  typescript, ts: typescript, tsx,
+  yaml, yml: yaml,
+}
+
+Object.entries(LANGUAGES).forEach(([name, grammar]) => SyntaxHighlighter.registerLanguage(name, grammar))
 
 interface CodeBlockProps {
   children: string
@@ -30,7 +82,8 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
-  const { theme } = useTheme()
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === 'dark' || resolvedTheme === 'developer'
 
   const codeString = String(children).replace(/\n$/, '')
   const lines = codeString.split('\n')
@@ -194,7 +247,7 @@ export function CodeBlock({
       )}>
         <SyntaxHighlighter
           language={language}
-          style={theme === 'dark' ? oneDark : oneLight}
+          style={isDark ? oneDark : oneLight}
           showLineNumbers={showLineNumbers}
           customStyle={{
             margin: 0,
@@ -206,7 +259,7 @@ export function CodeBlock({
           lineNumberStyle={{
             minWidth: '3em',
             paddingRight: '1em',
-            color: theme === 'dark' ? '#4a5568' : '#a0aec0',
+            color: isDark ? '#4a5568' : '#a0aec0',
             userSelect: 'none',
           }}
           wrapLines={true}
@@ -214,7 +267,7 @@ export function CodeBlock({
           lineProps={(lineNumber) => {
             const style: any = { display: 'block' }
             if (highlightLines.includes(lineNumber)) {
-              style.backgroundColor = theme === 'dark' ? 'rgba(255, 255, 0, 0.1)' : 'rgba(255, 255, 0, 0.2)'
+              style.backgroundColor = isDark ? 'rgba(255, 255, 0, 0.1)' : 'rgba(255, 255, 0, 0.2)'
               style.borderLeft = '3px solid #facc15'
               style.paddingLeft = '0.5rem'
               style.marginLeft = '-0.5rem'

@@ -7,7 +7,8 @@ import { BrandLogo } from '@/components/ui/brand-logo'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { PreloadLink } from '@/components/ui/preload-link'
 import { Menu, X, Home, FolderOpen, BookOpen, PenTool, Workflow } from 'lucide-react'
-import { useState, type ComponentType } from 'react'
+import { usePathname } from 'next/navigation'
+import { useEffect, useState, type ComponentType } from 'react'
 
 type NavigationItem = {
   name: string
@@ -25,8 +26,33 @@ const navigation: NavigationItem[] = [
   { name: 'Templates', href: '/templates', key: 'templates', icon: Workflow },
 ]
 
+function isActive(pathname: string, href: string) {
+  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+}
+
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const pathname = usePathname() ?? '/'
+
+  // Close the menu on navigation, including back/forward.
+  useEffect(() => {
+    setMobileMenuOpen(false)
+  }, [pathname])
+
+  // While the menu is open: Escape closes it and the page behind it doesn't scroll.
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false)
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [mobileMenuOpen])
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur backdrop-ok supports-[backdrop-filter]:bg-background/60">
@@ -51,20 +77,26 @@ export function Header() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            {navigation.map((item) => (
-              <PreloadLink
-                key={item.key || (typeof item.name === 'string' ? item.name : 'element')}
-                href={item.href}
-                disabled={item.disabled}
-                className={`text-sm font-medium transition-colors ${
-                  item.disabled 
-                    ? 'text-muted-foreground/50 opacity-60 hover:opacity-80' 
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {item.name}
-              </PreloadLink>
-            ))}
+            {navigation.map((item) => {
+              const active = isActive(pathname, item.href)
+              return (
+                <PreloadLink
+                  key={item.key || (typeof item.name === 'string' ? item.name : 'element')}
+                  href={item.href}
+                  disabled={item.disabled}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative text-sm font-medium transition-colors after:absolute after:-bottom-[21px] after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-primary after:transition-opacity ${
+                    item.disabled
+                      ? 'text-muted-foreground/50 opacity-60 hover:opacity-80 after:opacity-0'
+                      : active
+                        ? 'text-foreground after:opacity-100'
+                        : 'text-muted-foreground hover:text-foreground after:opacity-0'
+                  }`}
+                >
+                  {item.name}
+                </PreloadLink>
+              )
+            })}
           </motion.nav>
 
           {/* Right Side */}
@@ -89,6 +121,9 @@ export function Header() {
               size="icon"
               className="md:hidden relative overflow-hidden group"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav"
             >
               <motion.div
                 animate={mobileMenuOpen ? { rotate: 90 } : { rotate: 0 }}
@@ -142,6 +177,7 @@ export function Header() {
               
               {/* Mobile menu container */}
               <motion.div
+                id="mobile-nav"
                 className="md:hidden absolute left-0 right-0 top-full z-50 border-t shadow-2xl"
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -158,6 +194,7 @@ export function Header() {
                   <div className="relative px-6 py-8 space-y-2">
                     {navigation.map((item, index) => {
                       const IconComponent = item.icon
+                      const active = isActive(pathname, item.href)
                       return (
                         <motion.div
                           key={item.key || (typeof item.name === 'string' ? item.name : 'element')}
@@ -172,10 +209,11 @@ export function Header() {
                           <PreloadLink
                             href={item.href}
                             disabled={item.disabled}
+                            aria-current={active ? 'page' : undefined}
                             className={`group flex items-center space-x-4 p-4 rounded-xl transition-all duration-300 ${
                               item.disabled 
                                 ? 'text-muted-foreground/50 opacity-60 hover:opacity-80 cursor-not-allowed' 
-                                : 'text-muted-foreground hover:text-foreground hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]'
+                                : `${active ? 'text-foreground bg-primary/10' : 'text-muted-foreground'} hover:text-foreground hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]`
                             }`}
                             onClick={() => !item.disabled && setMobileMenuOpen(false)}
                           >

@@ -1,20 +1,16 @@
 'use client'
 
-import { useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { HomepageSkeleton } from '@/components/ui/homepage-skeleton'
 import { PreloadLink } from '@/components/ui/preload-link'
 import { useTheme } from '@/components/providers/theme-provider'
 import Link from 'next/link'
 import WhispyBackground from '@/components/layout/whispy-background'
 import { ArrowRight, Code2, PenTool, Puzzle, Rocket, Sparkles, Workflow } from 'lucide-react'
-import { debugLog } from '@/lib/debug'
 import { useCtaCopy } from '@/lib/hooks/use-cta-copy'
 
 export default function HomePage() {
-  const { theme } = useTheme()
+  const { resolvedTheme: theme } = useTheme()
   const { text: ctaText } = useCtaCopy()
 
   // Get the appropriate gradient class for the current theme
@@ -30,62 +26,11 @@ export default function HomePage() {
         return 'hero-gradient--coffee'
       case 'developer':
         return 'hero-gradient--developer'
-      case 'system':
-        return 'hero-gradient--light' // fallback for system
       default:
         return 'hero-gradient--light'
     }
   }
 
-  // Prefetch projects data in background after page loads (non-blocking)
-  useEffect(() => {
-    const prefetchProjects = async () => {
-      try {
-        
-        // Prefetch in background - don't block page rendering
-        const results = await Promise.allSettled([
-          fetch('/api/projects?featured=true'),
-          fetch('/api/projects'),
-          fetch('/api/blog')
-        ])
-        
-        // Log any failed requests for debugging
-        results.forEach((result, index) => {
-          if (result.status === 'rejected') {
-            const endpoints = ['/api/projects?featured=true', '/api/projects', '/api/blog']
-            debugLog(`Background prefetch failed for ${endpoints[index]}:`, result.reason)
-          } else {
-            const endpoints = ['/api/projects?featured=true', '/api/projects', '/api/blog']
-            debugLog(`✅ Background prefetch successful for ${endpoints[index]}`)
-          }
-        })
-      } catch (error) {
-        debugLog('Background prefetch failed:', error)
-      }
-    }
-
-    // Check network conditions before prefetching
-    const nav = navigator as any
-    const conn = nav?.connection
-    const effectiveType = conn?.effectiveType as string | undefined
-    
-    // Skip prefetch on constrained networks
-    if (conn?.saveData || (effectiveType && ['slow-2g', '2g', '3g'].includes(effectiveType))) {
-      debugLog('🔧 Prefetch skipped due to network constraints:', { 
-        saveData: conn?.saveData, 
-        effectiveType 
-      })
-      return
-    }
-
-    // Use requestIdleCallback if available, otherwise fallback to timeout
-    const scheduleCallback = (window as any).requestIdleCallback || setTimeout
-    const cancelCallback = (window as any).cancelIdleCallback || clearTimeout
-    
-    const id = scheduleCallback(prefetchProjects, { timeout: 3000 })
-    return () => cancelCallback(id)
-  }, [])
-  
   return (
     <div className="relative">
       <WhispyBackground />
@@ -204,7 +149,7 @@ export default function HomePage() {
           <div>
             <Card className="h-full hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border-2 hover:border-primary/20">
               <CardHeader>
-                <Puzzle className="h-8 w-8 text-primary mb-2 animate-bounce" />
+                <Puzzle className="h-8 w-8 text-primary mb-2" />
                 <CardTitle className="text-primary">Service Quiz</CardTitle>
                 <CardDescription>
                   A few questions about your business, then a suggestion for which of my services fits
